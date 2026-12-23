@@ -296,6 +296,7 @@ type Inputs = {
   readonly installDeps: boolean | "nosudo";
   readonly cache: boolean;
   readonly cacheKeyPrefix: string;
+  readonly cacheRestoreOnly: boolean;
   readonly isInstallQtBinaries: boolean;
   readonly setEnv: boolean;
 
@@ -343,6 +344,7 @@ const resolveInputs = async (): Promise<{ inputs: Inputs; cacheKey: string }> =>
     archives: core.getInput("archives"),
     cache: core.getInput("cache"),
     cacheKeyPrefix: core.getInput("cache-key-prefix"),
+    cacheRestoreOnly: core.getInput("cache-restore-only"),
     tools: core.getInput("tools"),
     addToolsToPath: core.getInput("add-tools-to-path"),
     setEnv: core.getInput("set-env"),
@@ -583,6 +585,8 @@ const resolveInputs = async (): Promise<{ inputs: Inputs; cacheKey: string }> =>
     cache: parseBoolInput(rawInputs.cache),
 
     cacheKeyPrefix: rawInputs.cacheKeyPrefix,
+
+    cacheRestoreOnly: parseBoolInput(rawInputs.cacheRestoreOnly),
 
     isInstallQtBinaries:
       !parseBoolInput(rawInputs.toolsOnly) && !parseBoolInput(rawInputs.noQtBinaries),
@@ -925,7 +929,7 @@ const run = async (): Promise<void> => {
   }
 
   // If everything goes well, save automatic cache.
-  if (!internalCacheHit && inputs.cache) {
+  if (!internalCacheHit && inputs.cache && !inputs.cacheRestoreOnly) {
     await core.group("Save cache", async () => {
       const cacheId = await cache.saveCache([inputs.dir], cacheKey);
       core.info(`Automatic cache saved with key "${cacheKey}", cache id is "${cacheId}"`);
