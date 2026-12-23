@@ -620,7 +620,9 @@ const resolveInputs = async (): Promise<{ inputs: Inputs; cacheKey: string }> =>
     for (const keyStringArray of [
       [
         inputs.host,
-        os.release(),
+        // Omit kernel release on Linux (e.g., 7.0.0-1020-azure vs 7.0.0-1018-aws)
+        // because it varies across runners without affecting downloaded Qt binaries.
+        process.platform === "linux" ? "" : os.release(),
         inputs.target,
         inputs.arch,
         inputs.version,
@@ -726,7 +728,11 @@ const run = async (): Promise<void> => {
         core.info(`Automatic cache hit with key "${cacheHitKey}"`);
         return true;
       } else {
-        core.info("Automatic cache miss, will cache this run");
+        core.info(
+          inputs.cacheRestoreOnly
+            ? "Automatic cache miss, skipping cache save because cache-restore-only is enabled"
+            : "Automatic cache miss, will cache this run"
+        );
         return false;
       }
     });
