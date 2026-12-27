@@ -726,7 +726,11 @@ const run = async (): Promise<void> => {
         core.info(`Automatic cache hit with key "${cacheHitKey}"`);
         return true;
       } else {
-        core.info("Automatic cache miss, will cache this run");
+        core.info(
+          inputs.cacheRestoreOnly
+            ? "Automatic cache miss, skipping cache save because cache-restore-only is enabled"
+            : "Automatic cache miss, will cache this run"
+        );
         return false;
       }
     });
