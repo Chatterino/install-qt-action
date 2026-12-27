@@ -30,6 +30,9 @@ inputs:
   cache-key-prefix:
     description: Cache key prefix for automatic cache
     default: install-qt-action
+  cache-restore-only:
+    description: Whether or not to skip the save step
+    default: false
   setup-python:
     description: Whether or not to automatically run setup-python to find a valid python version.
     default: true
@@ -195,6 +198,7 @@ runs:
       archives: ${{ inputs.archives }}
       cache: ${{ inputs.cache }}
       cache-key-prefix: ${{ inputs.cache-key-prefix }}
+      cache-restore-only: ${{ inputs.cache-restore-only }}
       tools: ${{ inputs.tools }}
       add-tools-to-path: ${{ inputs.add-tools-to-path }}
       set-env: ${{ inputs.set-env }}
