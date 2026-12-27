@@ -620,7 +620,9 @@ const resolveInputs = async (): Promise<{ inputs: Inputs; cacheKey: string }> =>
     for (const keyStringArray of [
       [
         inputs.host,
-        os.release(),
+        // Omit kernel release on Linux (e.g., 7.0.0-1020-azure vs 7.0.0-1018-aws)
+        // because it varies across runners without affecting downloaded Qt binaries.
+        process.platform === "linux" ? "" : os.release(),
         inputs.target,
         inputs.arch,
         inputs.version,
